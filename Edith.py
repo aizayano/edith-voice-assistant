@@ -3,6 +3,7 @@ import re
 import subprocess
 import datetime
 import psutil
+import ctypes
 import asyncio
 import pygame
 import wikipedia
@@ -15,6 +16,8 @@ import shutil
 import urllib.parse
 import time
 import webbrowser
+import random
+import socket
 from typing import Optional
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -41,21 +44,23 @@ RESOLVED_CHROME = CHROME_PATH if os.path.exists(CHROME_PATH) else (CHROME_X86_PA
 
 load_dotenv() 
 
-# OpenAI Compatible API Setup
+# OpenAI Compatible API Setup (Optional - Graceful Fallback to Standalone Mode)
 api_key = os.environ.get("OPENAI_API_KEY")
 base_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
 model_id = os.environ.get("MODEL_ID", "gpt-4o-mini")
 
-if not api_key:
-    print("[Error]: OPENAI_API_KEY is not set in your environment or '.env' file.")
-    print("Please copy '.env.example' to '.env' and set your API key.")
-    exit(1)
+ai_client: Optional[OpenAI] = None
 
-try:
-    ai_client = OpenAI(api_key=api_key, base_url=base_url)
-except Exception as e:
-    print(f"[Initialization Error]: Could not instantiate OpenAI Client: {e}")
-    exit(1)
+if not api_key:
+    print("[Notice]: OPENAI_API_KEY is not configured in your '.env' file.")
+    print("[Notice]: EDITH is running in Standalone / Offline mode with built-in voice capabilities.")
+else:
+    try:
+        ai_client = OpenAI(api_key=api_key, base_url=base_url)
+        print("[Info]: OpenAI AI engine initialized successfully.")
+    except Exception as e:
+        print(f"[Warning]: Could not initialize OpenAI Client: {e}. Running in Standalone mode.")
+        ai_client = None
 
 pygame.mixer.init()
 
@@ -181,7 +186,10 @@ def take_command() -> str:
             return ""
 
 def ask_ai(prompt: str) -> str:
-    """Queries the OpenAI-compatible LLM endpoint using production-grade API parameters."""
+    """Queries OpenAI LLM endpoint if available, otherwise informs user about API setup."""
+    if not ai_client:
+        return "OpenAI API key is not configured in your '.env' file, Sir. Add OPENAI_API_KEY to enable cloud AI chat, or use my built-in voice commands."
+
     conversation_history.append({"role": "user", "content": prompt})
     try:
         response = ai_client.chat.completions.create(
@@ -203,6 +211,18 @@ def ask_ai(prompt: str) -> str:
         print(f"[OpenAI API Error]: {e}")
         return "I encountered an API error, Sir. Please check your network connection or API settings."
 
+def get_time_based_greeting() -> str:
+    """Returns an appropriate greeting based on current time of day."""
+    hour = datetime.datetime.now().hour
+    if 5 <= hour < 12:
+        return "Good morning, Boss! Ready for a productive day."
+    elif 12 <= hour < 17:
+        return "Good afternoon, Sir! How can I assist you?"
+    elif 17 <= hour < 22:
+        return "Good evening, Boss! How may I help you tonight?"
+    else:
+        return "Hello Sir! Working late tonight? I'm here to help."
+
 def execute_edith() -> None:
     """Main execution loop for EDITH voice assistant."""
     speak_stream("System on standby. Waiting for wake word, Boss.")
@@ -220,7 +240,7 @@ def execute_edith() -> None:
                     
                     if "edith" in wake_command or "edit" in wake_command or ("activate" in wake_command and "assistant" in wake_command):
                         is_awake = True
-                        speak_stream("How may I assist you today, Sir?")
+                        speak_stream(get_time_based_greeting())
                 except Exception:
                     pass
             continue
@@ -260,10 +280,102 @@ def execute_edith() -> None:
                 subprocess.Popen(['cmd', '/c', 'start', UWP_APPS[target]], shell=True)
                 continue
 
+        # Greetings & Conversations
+        elif any(g in command for g in ["hello", "hi edith", "hey edith", "greetings"]):
+            speak_stream(get_time_based_greeting())
+
+        elif "how are you" in command or "how are you doing" in command:
+            speak_stream("I am running at peak performance, Sir! Thank you for asking.")
+
+        elif "thank you" in command or "thanks" in command:
+            speak_stream("You are very welcome, Sir! Always happy to assist.")
+
+        elif "good night" in command:
+            speak_stream("Good night Boss! Systems entering standby mode.")
+            is_awake = False
+            continue
+
+        elif any(c in command for c in ["good job", "well done", "awesome", "you are great"]):
+            speak_stream("Thank you Boss! I aim to please.")
+
+        elif "who are you" in command or "what is your name" in command or "who created you" in command or "who made you" in command:
+            speak_stream("I am EDITH, a Stark-inspired AI voice assistant developed by Aizayano, Boss.")
+
+        elif "what can you do" in command or "help" in command or "capabilities" in command:
+            speak_stream("I can launch applications, open websites, check weather, capture screenshots, take notes, clean temporary files, manage volume, report hardware telemetry, and assist with AI queries, Sir.")
+
+        # System & Volume Controls
+        elif "volume up" in command or "increase volume" in command or "louder" in command:
+            keyboard.send("volume up")
+            speak_stream("Volume increased, Sir.")
+
+        elif "volume down" in command or "decrease volume" in command or "quieter" in command:
+            keyboard.send("volume down")
+            speak_stream("Volume decreased, Boss.")
+
         elif "mute" in command or "unmute" in command or "mute sound" in command or "unmute sound" in command:
             keyboard.send("volume mute")
             speak_stream("Audio mute setting toggled, Sir.")
-        
+
+        elif "minimize all" in command or "show desktop" in command or "hide windows" in command:
+            keyboard.send("windows+d")
+            speak_stream("Minimizing windows, Boss.")
+
+        elif "lock pc" in command or "lock screen" in command or "lock computer" in command:
+            speak_stream("Locking your computer now, Boss.")
+            try:
+                ctypes.windll.user32.LockWorkStation()
+            except Exception:
+                subprocess.Popen(["rundll32.exe", "user32.dll,LockWorkStation"])
+
+        elif "restart pc" in command or "restart computer" in command or "reboot" in command:
+            speak_stream("Restarting your computer in 5 seconds, Sir.")
+            subprocess.Popen(["shutdown", "/r", "/t", "5"])
+
+        # Data & Telemetry
+        elif "ip address" in command or "my ip" in command or "network ip" in command:
+            try:
+                hostname = socket.gethostname()
+                local_ip = socket.gethostbyname(hostname)
+                speak_stream(f"Your local network IP address is {local_ip}, Sir.")
+            except Exception:
+                speak_stream("Could not retrieve network IP address, Boss.")
+
+        elif "date" in command or "today's date" in command or "what day is it" in command:
+            today_str = datetime.datetime.now().strftime("%A, %B %d, %Y")
+            speak_stream(f"Today is {today_str}, Sir.")
+
+        elif "time" in command:
+            current_time = datetime.datetime.now().strftime("%I:%M %p")
+            speak_stream(f"The current time is {current_time}, Boss.")
+
+        # Fun & Games
+        elif "joke" in command or "tell me a joke" in command or "say a joke" in command:
+            jokes = [
+                "Why do programmers prefer dark mode? Because light attracts bugs, Sir.",
+                "There are 10 types of people in the world: those who understand binary, and those who don't, Boss.",
+                "Why was the computer cold? It left its Windows open, Sir!",
+                "Why did the developer go broke? Because he used up all his cache, Boss!"
+            ]
+            speak_stream(random.choice(jokes))
+
+        elif "flip a coin" in command or "toss a coin" in command or "coin toss" in command:
+            result = random.choice(["Heads, Sir!", "Tails, Boss!"])
+            speak_stream(f"It's {result}")
+
+        elif "roll a die" in command or "roll a dice" in command or "dice" in command:
+            val = random.randint(1, 6)
+            speak_stream(f"You rolled a {val}, Boss!")
+
+        elif "motivate me" in command or "inspire me" in command or "quote" in command:
+            quotes = [
+                "The line between possible and impossible is determined by your determination, Boss.",
+                "Sometimes you have to run before you can walk, Sir.",
+                "Innovation distinguishes between a leader and a follower, Boss."
+            ]
+            speak_stream(random.choice(quotes))
+
+        # Core Utilities
         elif "read text" in command or "read file" in command or "read this" in command:
             if os.path.exists(READ_THIS_PATH):
                 with open(READ_THIS_PATH, "r", encoding="utf-8") as f:
@@ -404,10 +516,6 @@ def execute_edith() -> None:
                 speak_stream(f"Sir, your device is at {percent} percent battery and currently {plugged}.")
             else:
                 speak_stream("Battery information is unavailable, Sir.")
-
-        elif "time" in command:
-            current_time = datetime.datetime.now().strftime("%I:%M %p")
-            speak_stream(f"The current time is {current_time}, Boss.")
 
         elif "system status" in command or "system report" in command or "system usage" in command:
             speak_stream("Generating complete system status report, Sir.")

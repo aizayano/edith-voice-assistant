@@ -32,7 +32,7 @@
 
 ## ✨ Key Features
 
-- 🧠 **Universal LLM Intelligence**: Connects to OpenAI, OpenRouter, Groq, Together AI, DeepSeek, or local Ollama using standard OpenAI-compatible API schemas.
+- 🧠 **Universal LLM Intelligence (Optional)**: Connects to OpenAI, OpenRouter, Groq, Together AI, DeepSeek, or local Ollama using standard OpenAI-compatible API schemas. EDITH runs 100% standalone offline if no API key is provided!
 - 🗣️ **Ultra-Realistic Voice Output**: Leverages `edge-tts` (Microsoft Edge Neural Voices) for zero-latency, human-like speech output.
 - 🎯 **Wake Word Detection**: Stays on standby and activates instantly when you say *"Hey EDITH"* or *"EDITH"*.
 - 🖥️ **Windows OS Automation**: Open system apps (Terminal, Task Manager, Settings, Calculator, Paint), desktop software (VS Code, Brave, Telegram, VLC), or any website.
@@ -241,7 +241,7 @@ async def play_edge_audio(text: str) -> None:
 
 - **Wake Word**: To change the activation keyword, modify line 204 in `Edith.py`:
   ```python
-  if "hey edith" in wake_command:  # Default was "activate assistant"
+  if "hey edith" in wake_command:
       is_awake = True
   ```
 
@@ -318,11 +318,11 @@ edith-voice-assistant/
 | 🌐 **Web Applications** | `"Open YouTube"`, `"Launch ChatGPT"`, `"Open GitHub"` | Opens URL in browser. |
 | 💻 **System Apps** | `"Open Chrome"`, `"Open WhatsApp"`, `"Open VS Code"`, `"Launch Terminal"`, `"Open Task Manager"` | Opens desktop, browser, or UWP system app. |
 | 📊 **Hardware Status** | `"CPU usage"`, `"RAM usage"`, `"Battery level"`, `"System status"` | Reports live hardware performance metrics. |
-| 📸 **Utilities** | `"Take a screenshot"`, `"Take a note"`, `"Mute sound"` | Captures screen, opens Notepad, toggles volume. |
-| 🧹 **Maintenance** | `"Clean temp files"` / `"Clear cache"` | Wipes system temporary files. |
-| 🌤️ **Information** | `"Weather in Mumbai"`, `"Time"`, `"Wikipedia Python"` | Fetches weather, time, or Wikipedia summary. |
-| 🔍 **Search** | `"Web search quantum computing"`, `"Play synthwave on YouTube"` | Performs web or media search. |
-| 🤖 **AI Conversation** | `"Tell me a joke"`, `"Explain quantum mechanics in Hinglish"` | Queries configured LLM model. |
+| 📸 **Utilities** | `"Take a screenshot"`, `"Take a note"`, `"Volume up"`, `"Mute sound"`, `"Minimize all"`, `"Lock PC"` | Captures screen, notes, volume control, window minimization, PC lock. |
+| 🧹 **Maintenance** | `"Clean temp files"`, `"Clear cache"`, `"My IP"`, `"Restart PC"` | Wipes system temp files, reports network IP, or restarts PC. |
+| 🌤️ **Information** | `"Weather in <city>"`, `"Time"`, `"Date"`, `"Who are you"`, `"What can you do"`, `"Wikipedia <query>"` | Fetches weather, date/time, identity, capabilities, or Wikipedia. |
+| 🎲 **Fun & Games** | `"Tell me a joke"`, `"Flip a coin"`, `"Roll a dice"`, `"Motivate me"` | Returns offline jokes, coin toss, dice roll, or motivational quote. |
+| 🤖 **AI & Chat** | `"Hello"`, `"How are you"`, `"Good night"`, `"Explain <topic>"` | Responds natively or queries configured LLM cloud API. |
 
 ---
 
