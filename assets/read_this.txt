@@ -1,0 +1,1 @@
+Hello! This is EDITH, your personal AI voice assistant. If you are hearing this, the text reader module is working perfectly, Sir! You can replace the text in this file with any notes or documents you want me to read out loud for you.

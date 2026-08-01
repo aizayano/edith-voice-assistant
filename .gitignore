@@ -1,0 +1,23 @@
+# Virtual Environments
+venv/
+.venv/
+env/
+
+# Environment Variables & Secrets
+.env
+
+# Byte-compiled / Python Cache
+__pycache__/
+*.py[cod]
+
+# EDITH Audio & Screenshot Assets
+assets/temp_edith.mp3
+assets/Screenshots/*.png
+
+# OS Specific
+.DS_Store
+Thumbs.db
+
+# Retain Assets Directory Structure
+!assets/.gitkeep
+!assets/Screenshots/.gitkeep

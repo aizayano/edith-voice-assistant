@@ -1,0 +1,10 @@
+openai>=1.50.0
+python-dotenv>=1.0.1
+speechrecognition>=3.10.4
+edge-tts>=6.1.12
+pygame>=2.6.0
+psutil>=6.0.0
+pyautogui>=0.9.54
+requests>=2.32.3
+wikipedia>=1.4.0
+keyboard>=0.13.5
