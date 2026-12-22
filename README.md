@@ -5,6 +5,16 @@
 
 A lightweight Windows voice assistant powered by OpenAI-compatible LLM endpoints (optional—works offline without an API key) and Microsoft Edge neural TTS (`edge-tts`).
 
+```mermaid
+flowchart LR
+    A[Voice Input] --> B[Speech-to-Text]
+    B --> C{Wake Word}
+    C -->|Awake| D[Intent Parser]
+    D --> E[Windows / Web / LLM]
+    E --> F[Edge-TTS]
+    F --> G[Audio Output]
+```
+
 ## Features
 
 - **Wake Word Detection** — Activates on *"Hey EDITH"* or *"EDITH"* and returns to standby on *"Go to sleep"*.
